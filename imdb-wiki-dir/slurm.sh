@@ -36,6 +36,6 @@ export OMP_NUM_THREADS=1
 echo "Nodes: $SLURM_JOB_NODELIST | tasks: $SLURM_NTASKS | master: $MASTER_ADDR:$MASTER_PORT"
 
 # srun starts one process per task; train.py reads SLURM_PROCID / SLURM_NTASKS / SLURM_LOCALID
-srun --kill-on-bad-exit=1 python train.py --batch_size 64 --lr 2.5e-4 --conr -w 1.0 --beta 4.0 -e 0.01 \
+srun --kill-on-bad-exit=1 python train.py --batch_size 64 --lr 2.5e-4 --epoch 90 --conr -w 1.0 --beta 4.0 -t 0.2 -e 0.01 \
     --workers 8 \
     --data_dir "/isilon/datalake/dma_research/scratch/damalab/Tools/ranksim-imbalanced-regression/imdb-wiki-dir/data"

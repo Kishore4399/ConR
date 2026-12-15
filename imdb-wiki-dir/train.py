@@ -97,12 +97,12 @@ parser.add_argument('--store_name', type=str, default='', help='experiment store
 parser.add_argument('--gpu', type=int, default=None, help='(unused, kept for compatibility; device is chosen per process)')
 parser.add_argument('--optimizer', type=str, default='adam', choices=['adam', 'sgd'], help='optimizer type')
 parser.add_argument('--loss', type=str, default='l1', choices=['mse', 'l1', 'focal_l1', 'focal_mse', 'huber'], help='training loss type')
-parser.add_argument('--lr', type=float, default=1e-3, help='initial learning rate')
+parser.add_argument('--lr', type=float, default=2.5e-4, help='initial learning rate')
 parser.add_argument('--epoch', type=int, default=90, help='number of epochs to train')
 parser.add_argument('--momentum', type=float, default=0.9, help='optimizer momentum')
 parser.add_argument('--weight_decay', type=float, default=1e-4, help='optimizer weight decay')
 parser.add_argument('--schedule', type=int, nargs='*', default=[60, 80], help='lr schedule (when to drop lr by 10x)')
-parser.add_argument('--batch_size', type=int, default=256, help='GLOBAL batch size (summed over all GPUs)')
+parser.add_argument('--batch_size', type=int, default=64, help='GLOBAL batch size (summed over all GPUs)')
 parser.add_argument('--print_freq', type=int, default=10, help='logging frequency')
 parser.add_argument('--img_size', type=int, default=224, help='image size used in training')
 parser.add_argument('--workers', type=int, default=32, help='number of data loading workers PER GPU process')
@@ -117,7 +117,7 @@ parser.add_argument('--evaluate', action='store_true', help='evaluate only flag'
 parser.add_argument('--conr', action='store_true', default=False, help='whether to enable conr')
 parser.add_argument('-w', type=float, default=1, help='similarity window for conR loss')
 parser.add_argument('--beta', type=float, default=4, help='conR loss coeff')
-parser.add_argument('-t', type=float, default=.07, help='temperature')
+parser.add_argument('-t', type=float, default=.2, help='temperature (paper: 0.2)')
 parser.add_argument('-e', type=float, default=0.01, help="coeff for eta in ConR")
 
 parser.set_defaults(augment=True)
@@ -469,11 +469,11 @@ def train(train_loader, model, net, optimizer, epoch):
         losses.update(logged_loss.item(), inputs.size(0))
 
         if args.conr:
-            # NOTE: the original code adds beta * l_c TWICE before backward (effective weight 2*beta).
-            # Kept as-is to reproduce the original results.
+            # ConR is added ONCE with weight beta (paper: beta = 4). The original code added it
+            # twice (effective weight 2*beta = 8), which does not match the paper.
             # The factor world_size compensates for DDP gradient averaging, because each rank
             # only back-propagates into its own chunk of the gathered features (see gather_with_grad).
-            loss = loss + args.world_size * (2 * args.beta * l_c)
+            loss = loss + args.world_size * (args.beta * l_c)
 
         optimizer.zero_grad()
         loss.backward()
