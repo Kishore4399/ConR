@@ -60,7 +60,7 @@ def weighted_huber_loss(inputs, targets, beta=1., weights=None):
     return loss
 
 # ConR loss function
-def ConR(features,targets,preds,w=1,weights =1,t=0.07,e=0.01):
+def ConR(features,targets,preds,w=1,weights =1,t=0.2,e=0.01):
     
 
 
