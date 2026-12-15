@@ -73,8 +73,7 @@ def weighted_huber_loss(inputs, targets, beta=1., weights=None):
 
 # ConR loss function
 def ConR(features,targets,preds,w=1,weights =1,t=0.2,e=0.01):
-    
-    t = 0.07
+    # temperature now comes from -t (paper: 0.2); it used to be hard-coded to 0.07 here
 
     q = torch.nn.functional.normalize(features, dim=1)
     k = torch.nn.functional.normalize(features, dim=1)

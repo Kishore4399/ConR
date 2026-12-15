@@ -10,5 +10,5 @@
 #SBATCH --output=./log/output/%x_%A_%a.log
 #SBATCH --error=./log/error/%x_%A_%a.log
 
-python train.py --batch_size 64 --lr 2.5e-4 --conr -w 1.0 --beta 4.0 -e 0.01 \
+python train.py --batch_size 64 --lr 2.5e-4 --epoch 90 --conr -w 1.0 --beta 4.0 -t 0.2 -e 0.01 \
     --data_dir "/isilon/datalake/dma_research/scratch/damalab/Data/Shihua/82bd6-main"
