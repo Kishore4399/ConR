@@ -1,4 +1,6 @@
 # Byte-compiled / optimized / DLL files
+*/checkpoint
+*/log
 __pycache__/
 *.py[cod]
 *$py.class
